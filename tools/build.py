@@ -9,14 +9,14 @@ STYLES=[x for x in('','attacking','solid')]
 OPS=[dict(id='vienna',name='Vienna 1.e4 e5 2.Nc3',side='w',root='e4 e5 Nc3',t='vienna'),dict(id='caro-kann',name='Caro-Kann 1...c6',side='b',root='e4 c6',t='caro')]+[dict(id=o[0],name=o[1],side=o[2],root=o[3],t=o[0],skip=o[4].split(),plan=o[5]) for o in SIDE]
 # the openings each style suggests; the first match for the moves so far is the recommendation
 REC={'':'vienna sicilian-gp french-w caro-w scandi-w e4-other caro-kann d4nf6-b f4d5-b c4e5-b nf3d5-b nc3d5-b b3e5-b',
-'attacking':'vienna sicilian-gp french-w caro-w scandi-w e4-other sicilian-b dutch-b f4e5-b c4e5-b nf3d5-b nc3d5-b b3e5-b',
-'solid':'d4-w caro-kann d4d5-b f4d5-b c4e5-b nf3d5-b nc3d5-b b3e5-b'}
+'attacking':'vienna sicilian-gp french-w caro-w alien-w scandi-w e4-other sicilian-b dutch-b f4e5-b c4e5-b nf3d5-b nc3d5-b b3e5-b',
+'solid':'london-w caro-kann d4d5-b f4d5-b c4e5-b nf3d5-b nc3d5-b b3e5-b'}
 import collections
 FIRST=collections.Counter();NG=0
 for l in open(D+'all.tsv'):
-    p=l.split('\t');m=p[2].split()[:3] if len(p)>2 else []
+    p=l.split('\t');m=p[2].split()[:9] if len(p)>2 else []
     NG+=1
-    for i in range(1,4): FIRST[' '.join(m[:i])]+=len(m)>=i
+    for i in range(1,10): FIRST[' '.join(m[:i])]+=len(m)>=i
 def weight(o):
     r=o['root'].split();q=1.0
     for i in range(len(r)):

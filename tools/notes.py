@@ -212,4 +212,18 @@ f5 exf5 Nf6 g4 d5 g5|Drives the knight away.
 Qf6 Nf3|Develops. Black's early queen will become a target.
 d5 Nxd5|Take the pawn.
 a6 Nf3|Develops and attacks e5."""
+_A="""e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5|The Alien Gambit setup. The knight eyes f7 and dares Black to chase it away with ...h6.
+h6|The move you are hoping for. It looks natural, but it invites the sacrifice.
+h6 Nxf7|The sacrifice. You give a knight for a pawn to pull the king out, so Black can no longer castle. It is not sound against perfect play, but it is hard to face at the board.
+h6 Nxf7 Kxf7 Nf3|Brings the next piece out right away and heads for e5, where it would check the king."""
+_K="""g6|The King\u2019s Indian move. It makes room for the bishop on g7, where it looks down the long diagonal at the centre.
+c4 g6|The King\u2019s Indian move. It makes room for the bishop on g7, where it looks down the long diagonal at the centre.
+c4 g6 Nc3 Bg7|Puts the bishop on its best diagonal and gets ready to castle. You allow e4 on purpose and will attack that centre later.
+c4 g6 Nc3 Bg7 e4 d6|Stops White from pushing e5 for free, and prepares your own ...e5."""
+_L="""d5 Bf4|The London move. The bishop comes out before e3 would lock it in.
+Nf6 Bf4|The London move. The bishop comes out before e3 would lock it in.
+d5 Bf4 Nf6 e3|Supports d4 and opens the way for your other bishop. The f4 bishop is already outside the pawns.
+Nf6 Bf4 e6 e3|Supports d4 and opens the way for your other bishop. The f4 bishop is already outside the pawns."""
 NOTES={k:dict(l.split('|') for l in v.split('\n')) for k,v in(('caro',_C),('vienna',_V))}
+NOTES['alien-w']=dict(l.split('|') for l in _A.split('\n')[1:]);NOTES['kid-b']=dict(l.split('|') for l in _K.split('\n')[1:]);NOTES['london-w']=dict(l.split('|') for l in _L.split('\n'))
+ROOTS['e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5']='The Alien Gambit setup. The knight eyes f7 and dares Black to chase it away with ...h6.'

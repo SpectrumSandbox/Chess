@@ -25,4 +25,10 @@ OPS=[
 ('nf3d5-b','1.Nf3 d5','b','Nf3 d5','','Take the centre, develop simply and castle.'),
 ('nc3d5-b','1.Nc3 d5','b','Nc3 d5','','Take the centre at once and gain time on the knight.'),
 ('b3e5-b','1.b3 e5','b','b3 e5','','Take the centre and make White\u2019s long diagonal bishop bite on a protected e5 pawn.'),
+('alien-w','Alien Gambit vs Caro-Kann','w','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5','','You give up a knight on f7 to drag the king out, then attack fast with Nf3, Bc4 or Bd3 and castling. With perfect play Black is winning, by about two pawns in Stockfish\u2019s eyes, so you are betting on surprise and quick development.'),
+('kid-b','King\u2019s Indian 1.d4 Nf6 2...g6','b','d4 Nf6','','Let White build a big centre while you tuck your king away with ...g6, ...Bg7, ...d6 and castling. Then hit back at that centre with ...e5 or ...c5.'),
+('london-w','London System 1.d4 2.Bf4','w','d4','','Bring the bishop out to f4 first, then build a solid triangle with e3 and c3. Add Nf3, Nbd2 and Bd3, castle, and aim for a knight on e5.'),
 ]
+# setups you always aim for: moves in order of preference, and how much score (in hundredths of a pawn) may be spent on them
+SETUP={'kid-b':(['g6','Bg7','d6','O-O'],{'g6':80,'Bg7':60,'d6':50,'O-O':40}),
+'london-w':(['Bf4','e3','Nf3','c3','Nbd2','Bd3'],{'Bf4':70,'e3':35,'Nf3':30,'c3':25,'Nbd2':25,'Bd3':25})}
