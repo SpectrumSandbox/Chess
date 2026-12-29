@@ -94,6 +94,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:28
 #set select{flex:1 1 180px}
 #set select,#set [type=number]{background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font:inherit}
 #set [type=number]{width:84px}#set [type=checkbox]{width:22px;height:22px;accent-color:var(--sun)}
+#facts{margin:16px 0 0 46px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px;border-top:1px solid var(--line);padding-top:14px}
+#facts h3{grid-column:1/-1;font-size:16px;font-weight:700}
+#facts p{font-size:15px;color:var(--soft)}#facts p b{display:block;font-size:20px;line-height:1.3;color:var(--ink)}
+#facts u{display:block;height:8px;border-radius:4px;background:var(--deep);margin:4px 0 6px;overflow:hidden}#facts u i{display:block;height:100%;border-radius:4px;background:var(--sq1)}#facts .cx u i{background:var(--sq2)}
 #done{background:var(--sun);color:#1d2a20;border-radius:10px;padding:12px 16px;font-weight:700;animation:pop .35s}@keyframes pop{from{transform:scale(.94);opacity:0}}
 #clock{position:relative;height:34px;border-radius:8px;background:var(--deep);overflow:hidden}
 #clock i{position:absolute;inset:0;transform-origin:left;background:#2d7f83}#clock.low i{background:#b8452b}
@@ -110,6 +114,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:28
       <button id="n2" aria-label="Next move">&gt;</button><button id="n3" aria-label="Latest move">&gt;|</button><button id="flip">Flip</button>
     </div>
     <div class="moves" id="moves"></div>
+    <div id="facts" hidden></div>
   </section>
   <section class="coach" aria-label="Coach">
     <div class="modes" role="group" aria-label="Mode"><button data-mode="learn">Learn</button><button data-mode="drill">Drill</button><button data-mode="explore">Explore</button></div>
@@ -487,8 +492,15 @@ function evalBar(c){const h=c==null?50:Math.max(3,Math.min(97,50+50*(2/(1+Math.e
   const n=$('bar').lastChild,w=c==null||c>=0;n.textContent=c==null?'':Math.abs(c)>9000?'M':(c>0?'+':c<0?'\u2212':'')+(Math.abs(c)/100).toFixed(1);n.style.color=w?'#1b1b1b':'#fbf7ec';n.style[w===white()?'bottom':'top']=0;n.style[w===white()?'top':'bottom']='auto';
   $('bar').setAttribute('aria-label',c==null?'No evaluation':'Evaluation '+fmt(c));$('ev').innerHTML=c==null?'':`<b>${fmt(c)}</b> ${words(c)}`}
 const note=(m,t)=>t?`<p class="note"><b>${esc(m)}</b> ${esc(t)}</p>`:'';
+function facts2(){ // how common and how tricky the current variation is, under the board
+  const l=S.mode!=='explore'&&S.k&&line(),o=l&&(l.from?OPS.find(x=>x.id===l.from[0]):op()),chn=l&&(l.from?l.from[1]:l.ch),br=l&&(l.from?l.from[2]:l.r),c=l&&o.chs.find(c=>c.n===chn),e=$('facts');
+  e.hidden=!c||(op().auto&&!S.done&&!S.post&&new Set(options().map(x=>x.ch)).size>1); if(e.hidden)return;
+  const w=(v,a)=>a.find(x=>v>=x[0])[1],com=v=>w(v,[[.1,'Very common'],[.05,'Common'],[.02,'Uncommon'],[0,'Rare']]),cx=v=>w(v,[[.3,'Very hard'],[.2,'Hard'],[.1,'Medium'],[0,'Easy']]),top=Math.max(...o.chs.map(x=>x.r)),
+    rank=k=>[...o.chs].sort((a,b)=>b[k]-a[k]).indexOf(c)+1,of=o.chs.length;
+  e.innerHTML=`<h3>${esc((l.from?l.ch+': ':'')+chn)}</h3><div><p>Commonness<b>${com(c.r)}</b></p><u><i style="width:${Math.max(2,c.r/top*100)}%"></i></u><p>Seen in ${pct(c.r)} of games, number ${rank('r')} of ${of} for how common it is. This exact branch: ${pct(br)}.</p></div>
+    <div class="cx"><p>Complexity<b>${cx(c.h)}</b></p><u><i style="width:${Math.max(2,Math.min(100,c.h*200))}%"></i></u><p>Players slip on ${pct(c.h)} of moves, number ${rank('h')} of ${of} for difficulty. This exact branch: ${pct(l.h)}.</p></div>`}
 function render(){
-  if(!OPS.length)return; const f=cur(),l=S.k&&line(),ex=S.mode==='explore';
+  if(!OPS.length)return; facts2(); const f=cur(),l=S.k&&line(),ex=S.mode==='explore';
   pieces(f);marks();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   $('n0').disabled=$('n1').disabled=!S.view;$('n2').disabled=$('n3').disabled=live();
@@ -611,7 +623,7 @@ async function load(){
   for(const w of['b','w']){ // a set where your own first moves decide the opening
     const os=OPS.filter(o=>o.side===w),n={};for(const o of os){const f=o.root.split(' ')[0];n[f]=(n[f]||0)+(w==='b'?1:0)}
     const wt=o=>o.w/(n[o.root.split(' ')[0]]||1);
-    OPS.unshift({id:'auto-'+w,auto:true,side:w,root:'',name:'My moves decide, as '+(w==='w'?'White':'Black'),games:0,lines:os.flatMap(o=>o.lines.map(l=>({...l,ch:o.name,n:l.ch+': '+l.n,r:l.r*wt(o),rec:o.rec}))),
+    OPS.unshift({id:'auto-'+w,auto:true,side:w,root:'',name:'My moves decide, as '+(w==='w'?'White':'Black'),games:0,lines:os.flatMap(o=>o.lines.map(l=>({...l,from:[o.id,l.ch,l.r],ch:o.name,n:l.ch+': '+l.n,r:l.r*wt(o),rec:o.rec}))),
       chs:os.map(o=>{const R=o.chs.reduce((a,c)=>a+c.r,0)||1;return{n:o.name,mv:o.root.split(' ').map((m,i)=>(i%2?'':(i>>1)+1+'.')+m).join(' '),r:o.w,h:o.chs.reduce((a,c)=>a+c.h*c.r,0)/R}})})}
   AT=new Map;BOOK={};POS.forEach((p,i)=>AT.set(key(p.f),i));
   for(const o of OPS){const m=BOOK[o.id]=new Map;for(const l of o.lines)l.m.forEach((x,i)=>{const k=key(POS[l.p[i]].f);m.has(k)||m.set(k,new Map);const c=m.get(k);if(!c.has(x[0]))c.set(x[0],{n:0,to:l.p[i+1],u:x[1],line:l.n});const e=c.get(x[0]);e.n++;e.c||=x[2]})}
