@@ -3,6 +3,7 @@ import sys,json,chess,collections
 sys.path.insert(0,'/home/claude/trainer')
 from check import Eng
 from ops import OPS,SETUP
+SAC='SAC' in __import__('os').environ # Alien Gambit: sacrifice whatever Black replies
 which,eps=sys.argv[1],float(sys.argv[2]);STYLE=sys.argv[3] if len(sys.argv)>3 else '';SP=next((o for o in OPS if o[0]==which),None)
 me=(chess.WHITE if SP[2]=="w" else chess.BLACK) if SP else chess.WHITE if which=='vienna' else chess.BLACK
 skip=set(SP[4].split()) if SP else set()
@@ -11,7 +12,7 @@ FILE='all.tsv' if SP and which!='alien-w' else 'games.tsv'
 FORCE={'e4 c6 d4':'d5','e4 c6 d4 d5 e5':'Bf5','e4 c6 Nf3':'d5','e4 c6 Nc3':'d5','e4 c6 d4 d5 e5 Bf5 h4 h5 Bg5 Qb6 Bd3':'Qxd4'}
 # The student's Vienna is e4, Nc3, f4 whatever Black does. Only 2...f5 and 2...d5 are better met by taking the pawn.
 def forced(path):
-    if path==root+['h6'] and which=='alien-w': return 'Nxf7'
+    if which=='alien-w' and path[:len(root)]==root and len(path)==len(root)+1 and (path[-1]=='h6' or SAC): return 'Nxf7'
     if path[:3]==['e4','e5','Nc3'] and len(path)==4 and path[3] not in('f5','d5'): return 'f4'
     if path[:3]==['e4','c5','Nc3'] and len(path)==4 and path[3] in('Nc6','d6','e6','a6','g6'): return 'f4'
     return FORCE.get(' '.join(path))
@@ -95,7 +96,7 @@ def walk(b,path,reach,onpath):
 b=chess.Board()
 for s in root: b.push_san(s)
 walk(b,list(root),1.0,())
-json.dump(dict(games=ng,lines=[[p,r] for p,r in lines],kids={k:dict(v.most_common(12)) for k,v in kids.items() if sum(v.values())>=8}),open(f'tree_{which}{"-"+STYLE if STYLE else ""}.json','w'))
+json.dump(dict(games=ng,lines=[[p,r] for p,r in lines],kids={k:dict(v.most_common(12)) for k,v in kids.items() if sum(v.values())>=8}),open(f'tree_{which}{"-sac" if SAC else ""}{"-"+STYLE if STYLE else ""}.json','w'))
 print(len(lines),'lines',flush=True)
 for p,r in lines: print(f"{r*100:6.2f}% ",' '.join(p[len(root):]))
 
