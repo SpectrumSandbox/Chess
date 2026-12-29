@@ -4,7 +4,11 @@ sys.path.insert(0,'/home/claude/trainer')
 from check import Eng
 which,eps=sys.argv[1],float(sys.argv[2]);me=chess.WHITE if which=='vienna' else chess.BLACK
 root={'caro':'e4 c6','vienna':'e4 e5 Nc3'}[which].split()
-FORCE={'e4 e5 Nc3 Nf6':'f4','e4 e5 Nc3 Nc6':'Bc4','e4 c6 d4':'d5','e4 c6 d4 d5 e5':'Bf5','e4 c6 Nf3':'d5','e4 c6 Nc3':'d5'}
+FORCE={'e4 c6 d4':'d5','e4 c6 d4 d5 e5':'Bf5','e4 c6 Nf3':'d5','e4 c6 Nc3':'d5','e4 c6 d4 d5 e5 Bf5 h4 h5 Bg5 Qb6 Bd3':'Qxd4'}
+# The student's Vienna is e4, Nc3, f4 whatever Black does. Only 2...f5 and 2...d5 are better met by taking the pawn.
+def forced(path):
+    if path[:3]==['e4','e5','Nc3'] and len(path)==4 and path[3] not in('f5','d5'): return 'f4'
+    return FORCE.get(' '.join(path))
 E=Eng(1000000);kf=lambda b:' '.join(b.fen().split()[:3])
 trie=collections.Counter();ng=0
 for l in open('games.tsv'):
@@ -30,7 +34,7 @@ ourc={}
 def ours(b,path):
     k=kf(b)
     if k in ourc: return ourc[k]
-    f=FORCE.get(' '.join(path))
+    f=forced(path)
     if not f:
         an=E.an(b);sg=1 if me else -1;best=an[0][2]*sg
         ok=[s for u,s,c,_ in an if best-c*sg<=(12 if abs(best)<150 else 25)];h=kids[k]
@@ -63,3 +67,5 @@ walk(b,list(root),1.0,())
 json.dump(dict(games=ng,lines=[[p,r] for p,r in lines],kids={k:dict(v.most_common(12)) for k,v in kids.items() if sum(v.values())>=8}),open(f'tree_{which}.json','w'))
 print(len(lines),'lines',flush=True)
 for p,r in lines: print(f"{r*100:6.2f}% ",' '.join(p[len(root):]))
+
+if E.e: E.e.quit()
