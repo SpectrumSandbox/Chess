@@ -38,7 +38,7 @@ for f in 'bc':
             if not t.endswith('.'): b.push_san(t)
         eco[kf(b)]=n
 for ST in STYLES:
-  recs=[];keys=set();P.clear();idx.clear()
+  recs=[];keys=set();P.clear();idx.clear();BM=collections.defaultdict(set)
   for o in OPS:
       fn=next((f for f in((D+f"tree_{o['t']}-{ST}.json") if ST else '',D+f"tree_{o['t']}.json") if f and os.path.exists(f)),None)
       if not fn: print('missing',o['id']);continue
@@ -63,7 +63,7 @@ for ST in STYLES:
                   h=K.get(kf(b));n=sum(h.values()) if h else 0
                   if n>=20:
                       an=E.an(b);sg=1 if me else -1;good=[q for u,q,v,_ in an if (an[0][2]-v)*sg<=40]+[s];errs.append(1-sum(h.get(q,0) for q in set(good))/n)
-              cap=b.is_capture(mv);ms.append([b.san(mv),mv.uci()]+([c] if c else []));b.push(mv);ps.append(pos(b));prev_cap[0]=cap;pm=mv
+              BM[ps[-1]].add(mv.uci()) if mine else None;cap=b.is_capture(mv);ms.append([b.san(mv),mv.uci()]+([c] if c else []));b.push(mv);ps.append(pos(b));prev_cap[0]=cap;pm=mv
               if kf(b) in eco: ec=eco[kf(b)]
           path=' '.join(p[n0:]);ch=max((c for c in CH[o['t']] if path.startswith(c[0])),key=lambda c:len(c[0])) if o['t'] in CH else None
           rows.append([p,r,ms,ps,errs,ec,ch])
@@ -117,8 +117,9 @@ for ST in STYLES:
           mvt=' '.join((f"{i//2+1}." if i%2==0 else '')+s for i,s in enumerate(com))
           cl.append(dict(n=name,mv=mvt,r=round(fr[name],5),h=round(sum(l['h']*l['r'] for l in q)/R,3)))
       recs.append(dict(t='op',w=round(weight(o),5),rec=int(o['id'] in REC[ST].split()),id=o['id'],name=o['name'],side=o['side'],root=o['root'],games=T['games'],chs=cl));recs+=[dict(t='line',op=o['id'],**l) for l in L];print(o['id'],len(L),'lines',len(cl),'variations')
-  for f, in P:
-      b=chess.Board(f);an=E.an(b);recs.append(dict(t='pos',f=f,e=an[0][2],a=[[s,c] for u,s,c,_ in an]))
+  for pi,(f,) in enumerate(P):
+      b=chess.Board(f);an=E.an(b);an=an+[[u,b.san(chess.Move.from_uci(u)),E.an(b,u)[0][2],''] for u in sorted(BM[pi]) if u not in {x[0] for x in an}] # always score the book move;
+      recs.append(dict(t='pos',f=f,e=an[0][2],a=[[s,c] for u,s,c,_ in an]))
   j=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
   open(D+f"site/book-{ST or 'balanced'}.json",'w').write('[\n'+',\n'.join(map(j,recs))+'\n]\n')
   print(ST or 'balanced',len(P),'positions')

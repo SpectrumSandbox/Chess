@@ -1,7 +1,7 @@
 import json,sys,chess
 sys.path.insert(0,'/home/claude/trainer')
 from check import Eng
-w=sys.argv[1];T=json.load(open(f'tree_{w}.json'));me=w=='vienna';n=3 if me else 2;E=Eng(4000000);seen=set();bad=[]
+w=sys.argv[1];T=json.load(open(f'tree_{w}{sys.argv[2] if len(sys.argv)>2 else ''}.json'));me=w=='vienna';n=3 if me else 2;E=Eng(4000000);seen=set();bad=[]
 for p,r in T['lines']:
     b=chess.Board()
     for i,s in enumerate(p):
