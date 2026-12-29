@@ -31,12 +31,22 @@ header .in{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-
 h1{font-size:24px;font-weight:800;line-height:1.1;margin-right:auto}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs{gap:8px 16px}.tabs label{display:flex;gap:8px;align-items:center;font-weight:500}
+#opbtn{background:var(--ink);color:var(--deep);border:0;font-weight:700}#opbtn::after{content:" \25BE"}
+header #picker{display:block;padding-block:6px 22px}#picker .t{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px;color:var(--soft)}
+#picker .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:8px 36px}
+#picker select{background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font:inherit}
+#picker h2{font-size:19px;margin:8px 0 6px}
+.op{display:grid;width:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:4px 16px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 6px}
+.op[aria-current=true]{background:var(--deep)}.op span{font-size:14px;color:var(--soft)}.op span b{color:var(--ink);font-size:16px}
+.op u{display:block;height:6px;border-radius:3px;background:var(--deep);margin-top:4px}.op[aria-current=true] u{background:var(--bg)}.op u i{display:block;height:100%;border-radius:3px;background:var(--sq1)}.op .cx u i{background:var(--sq2)}
+@media(max-width:560px){.op{grid-template-columns:1fr 1fr}.op>b{grid-column:1/-1}}
 .tabs select{background:var(--ink);color:var(--deep);border:0;border-radius:8px;min-height:44px;padding:6px 10px;font:inherit;font-weight:700;max-width:64vw}
 </style>
 <header><div class="in">
   <h1>Chess opening trainer</h1>
-  <div class="tabs"><label for="opsel">Opening <select id="opsel"></select></label><label for="style">Playstyle <select id="style"><option value="balanced">Balanced</option><option value="attacking">Attacking</option><option value="solid">Solid</option></select></label></div>
-</div></header>
+  <div class="tabs"><button id="opbtn" aria-expanded="false" aria-controls="picker"></button><label for="band">Your rating <select id="band"><option value="0">Under 1100</option><option value="1">1100 to 1399</option><option value="2">1400 to 1699</option><option value="3">1700 to 1999</option><option value="4">2000 to 2299</option><option value="5">2300 and up</option></select></label><label for="style">Playstyle <select id="style"><option value="balanced">Balanced</option><option value="attacking">Attacking</option><option value="solid">Solid</option></select></label></div>
+</div>
+<section id="picker" class="in" hidden aria-label="Choose an opening"></section></header>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:28px}
@@ -98,6 +108,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:28
 #facts h3{grid-column:1/-1;font-size:16px;font-weight:700}
 #facts p{font-size:15px;color:var(--soft)}#facts p b{display:block;font-size:20px;line-height:1.3;color:var(--ink)}
 #facts u{display:block;height:8px;border-radius:4px;background:var(--deep);margin:4px 0 6px;overflow:hidden}#facts u i{display:block;height:100%;border-radius:4px;background:var(--sq1)}#facts .cx u i{background:var(--sq2)}
+#facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+#facts table{grid-column:1/-1;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}#facts caption{text-align:left;font-weight:700;padding-bottom:4px}
+#facts th,#facts td{text-align:left;padding:5px 8px;border-top:1px solid var(--line);font-weight:400}#facts th{color:var(--soft)}#facts .me td{background:var(--deep);font-weight:700;color:var(--sun)}
 #done{background:var(--sun);color:#1d2a20;border-radius:10px;padding:12px 16px;font-weight:700;animation:pop .35s}@keyframes pop{from{transform:scale(.94);opacity:0}}
 #clock{position:relative;height:34px;border-radius:8px;background:var(--deep);overflow:hidden}
 #clock i{position:absolute;inset:0;transform-origin:left;background:#2d7f83}#clock.low i{background:#b8452b}
@@ -168,7 +181,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:28
 <section class="lib"><div class="in">
   <div class="top"><div><h2 id="libh">Lines</h2><p id="stat"></p><div id="prog"><i></i><i></i></div></div>
     <input id="find" type="search" placeholder="Find a line or moves" aria-label="Find a line"></div>
-  <div id="sort" role="group" aria-label="Rank variations"><button data-sort="r">Most common first</button><button data-sort="h">Hardest first</button></div><div id="chs" style="margin-top:18px"></div>
+  <div id="sort" role="group" aria-label="Rank variations"><button data-sort="r">Most common first</button><button data-sort="h">Hardest first</button><button data-sort="w">Best win rate first</button></div><div id="chs" style="margin-top:18px"></div>
   <p id="none" hidden>No line matches that search.</p>
   <div class="fine"><p id="how"></p>
   <p>Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL v3). Pieces: Cburnett. Rules: chess.js. <button id="reset" style="min-height:44px">Reset progress</button></p></div>
@@ -261,7 +274,7 @@ let round={};try{round=JSON.parse(localStorage.getItem('opening-trainer-round'))
 const keepRound=()=>{try{localStorage.setItem('opening-trainer-round',JSON.stringify(round))}catch{}};
 function ticked(l){for(const g of[op().id,op().id+l.ch])if(!(round[g]||=[]).includes(l.k))round[g].push(l.k);keepRound()}
 function fresh(L,g){let a=L.filter(l=>!(round[g]||[]).includes(l.k));if(!a.length){round[g]=[];keepRound();a=L}return random(a,false)}
-const CFG={src:'round',bk:1,style:'balanced',top:2,tOn:false,tS:15,gV:8,elo:1320,sort:'r'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('opening-trainer-settings')))}catch{}
+const CFG={src:'round',band:2,bk:1,style:'balanced',top:2,tOn:false,tS:15,gV:8,elo:1320,sort:'r'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('opening-trainer-settings')))}catch{}
 if(!CFG.v){CFG.v=2;if(CFG.src==='smart'||/^l:/.test(CFG.src))CFG.src='round'}
 const keepCfg=()=>{try{localStorage.setItem('opening-trainer-settings',JSON.stringify(CFG))}catch{}};
 const isDue=k=>{const r=rec(k);return r&&r.d<=today()};
@@ -496,10 +509,12 @@ const note=(m,t)=>t?`<p class="note"><b>${esc(m)}</b> ${esc(t)}</p>`:'';
 function facts2(){ // how common and how tricky the current variation is, under the board
   const l=S.mode!=='explore'&&S.k&&line(),o=l&&(l.from?OPS.find(x=>x.id===l.from[0]):op()),chn=l&&(l.from?l.from[1]:l.ch),br=l&&(l.from?l.from[2]:l.r),c=l&&o.chs.find(c=>c.n===chn),e=$('facts');
   e.hidden=!c||(op().auto&&!S.done&&!S.post&&new Set(options().map(x=>x.ch)).size>1); if(e.hidden)return;
-  const w=(v,a)=>a.find(x=>v>=x[0])[1],com=v=>w(v,[[.1,'Very common'],[.05,'Common'],[.02,'Uncommon'],[0,'Rare']]),cx=v=>w(v,[[.3,'Very hard'],[.2,'Hard'],[.1,'Medium'],[0,'Easy']]),top=Math.max(...o.chs.map(x=>x.r)),
-    rank=k=>[...o.chs].sort((a,b)=>b[k]-a[k]).indexOf(c)+1,of=o.chs.length;
-  e.innerHTML=`<h3>${esc((l.from?l.ch+': ':'')+chn)}</h3><div><p>Commonness<b>${com(c.r)}</b></p><u><i style="width:${Math.max(2,c.r/top*100)}%"></i></u><p>Seen in ${pct(c.r)} of games, number ${rank('r')} of ${of} for how common it is. This exact branch: ${pct(br)}.</p></div>
-    <div class="cx"><p>Complexity<b>${cx(c.h)}</b></p><u><i style="width:${Math.max(2,Math.min(100,c.h*200))}%"></i></u><p>Players slip on ${pct(c.h)} of moves, number ${rank('h')} of ${of} for difficulty. This exact branch: ${pct(l.h)}.</p></div>`}
+  const com=v=>v>=.1?'Very common':v>=.05?'Common':v>=.02?'Uncommon':'Rare',top=Math.max(...o.chs.map(x=>x.r)),of=o.chs.length,
+    rank=f=>[...o.chs].sort((a,b)=>f(b)-f(a)).indexOf(c)+1,w=winr(c),h=hard(c);
+  e.innerHTML=`<h3>${esc((l.from?l.ch+': ':'')+chn)}</h3><div><p>Commonness<b>${com(c.r)}</b></p>${barw(c.r/top)}<p>Seen in ${pct(c.r)} of games, number ${rank(x=>x.r)} of ${of}. This exact branch: ${pct(br)}.</p></div>
+    <div class="cx"><p>Complexity<b>${level(h)}</b></p>${barw(h*2)}<p>Players at your rating slip on ${pct(h)} of moves, number ${rank(hard)} of ${of} for difficulty.</p></div>
+    <div><p>Win rate<b>${w!=null?pct(w):allw(c)!=null?pct(allw(c)):'Unknown'}</b></p>${barw(w??allw(c)??0)}<p>${w==null?(allw(c)!=null?'Across all ratings, because too few games were found at yours.':'Too few games found to say.'):`Plus ${pct(c.b[CFG.band][2]/c.b[CFG.band][0])} draws, from ${c.b[CFG.band][0].toLocaleString('en')} games at your rating.`}</p></div>
+    <table><caption>By rating</caption><tr><th>Rating</th><th>Wins</th><th>Slips</th></tr>${BANDS.map((b,i)=>{const a=winr(c,i),z=slipr(c,i);return`<tr${i===CFG.band?' class="me"':''}><td>${b}</td><td>${a==null?'too few':pct(a)}</td><td>${z==null?'':pct(z)}</td></tr>`}).join('')}</table>`}
 function render(){
   if(!OPS.length)return; facts2(); const f=cur(),l=S.k&&line(),ex=S.mode==='explore';
   pieces(f);marks();
@@ -519,7 +534,7 @@ function render(){
   }else{
     const n=next()||[],i=S.mv.length,myTurn=!S.done&&S.fens[i].split(' ')[1]===op().side;
     where=op().auto&&new Set(options().map(x=>x.ch)).size>1&&!S.done?'Your moves pick the opening':l.ch;title=S.mode==='learn'||(S.done&&!S.fail)||S.post&&!S.run?l.n:S.run?`${S.run} ${S.run===1?'line':'lines'} in a row`:'Play until you slip';if(S.mode==='drill'&&best[S.op])where+=`, best run ${best[S.op]}`;
-    const swap=S.mode==='drill'?'<select id="swap" aria-label="Switch variation"><option value="">Switch variation</option>'+[...op().chs].sort((a,b)=>b[CFG.sort]-a[CFG.sort]).map(c=>`<option>${esc(c.n)}</option>`).join('')+'</select>':'';
+    const swap=S.mode==='drill'?'<select id="swap" aria-label="Switch variation"><option value="">Switch variation</option>'+[...op().chs].sort((a,b)=>b.r-a.r).map(c=>`<option>${esc(c.n)}</option>`).join('')+'</select>':'';
     const c=j=>S.mv[j]?note(num(j,S.mv[j][0]),explain(j)):'';
     if(S.fail){const p=S.slip;cls='bad';q=!p.good?'Checkmate. The computer won this one.':p.bad?`${p.bad} is a mistake. The right move was ${p.good}.`:`Time ran out. The right move was ${p.good}.`;arr=S.fail==='none'?null:S.fail;acts='<button class="go" data-a="reset">Reset the board</button><button data-a="next">Different line</button><button data-a="explore">Explore this position</button>'}
     else if(S.win){cls='good';q=S.win.draw?'The game ended in a draw.':Math.abs(S.win.cp)>9000?'You have a forced win. Target reached.':`You lead by ${lead(S.win.cp).toFixed(1)}. Target reached.`;notes=`<p class="note">${esc(l.idea)}</p>`;acts='<button class="go" data-a="next">Next line</button>'+swap}
@@ -555,24 +570,33 @@ function render(){
   $('notes').innerHTML=notes;$('notes').style.cssText='display:grid;gap:10px';$('acts').innerHTML=acts;$('type').hidden=!(ex||(S.mode==='drill'&&!S.done));$('set').hidden=S.mode!=='drill';
   arrow(live()||ex?arr:null); if(ex){analyse();engineBox()}
 }
-function tabs(){const o=x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`,g=w=>OPS.filter(x=>x.side===w&&!x.auto).map(o).join('');
-  $('opsel').innerHTML='<optgroup label="Picked by the moves you play">'+OPS.filter(x=>x.auto).map(o).join('')+`</optgroup><optgroup label="As White">${g('w')}</optgroup><optgroup label="As Black">${g('b')}</optgroup>`;$('opsel').value=S.op}
+const BANDS=['Under 1100','1100 to 1399','1400 to 1699','1700 to 1999','2000 to 2299','2300 and up'];
+// b = per rating band [games, wins, draws, slips, moves checked]
+const winr=(c,i=CFG.band)=>c.b?.[i]?.[0]>=40?c.b[i][1]/c.b[i][0]:null, slipr=(c,i=CFG.band)=>c.b?.[i]?.[4]>=100?c.b[i][3]/c.b[i][4]:null, hard=c=>slipr(c)??c.h;
+const level=v=>v>=.3?'Very hard':v>=.2?'Hard':v>=.1?'Medium':'Easy', allw=c=>{const n=(c.b||[]).reduce((a,x)=>a+x[0],0);return n>=40?c.b.reduce((a,x)=>a+x[1],0)/n:null}, winTxt=c=>{const w=winr(c),a=allw(c);return w!=null?pct(w)+' wins':a!=null?pct(a)+' wins (all ratings)':'win rate unknown'};
+const barw=v=>`<u><i style="width:${Math.max(2,Math.min(100,v*100))}%"></i></u>`;
+function tabs(){
+  $('opbtn').textContent=op().name; const by=CFG.osort||'n',val={n:()=>0,w:o=>-(winr(o)??allw(o)??-1),h:o=>hard(o),c:o=>-o.w}[by];
+  const row=o=>`<button class="op" data-op="${esc(o.id)}" aria-current="${o.id===S.op}"><b>${esc(o.name)}</b>${o.auto?'<span>The computer follows whatever opening you play</span>':`<span><b>${(winr(o)??allw(o))==null?'':pct(winr(o)??allw(o))}</b> ${winr(o)!=null?'wins':allw(o)!=null?'wins, all ratings':'Too few games'}${barw(winr(o)??allw(o)??0)}</span><span class="cx"><b>${level(hard(o))}</b>, slips ${pct(hard(o))}${barw(hard(o)*2)}</span>`}</button>`;
+  const g=w=>OPS.filter(o=>o.side===w).sort((a,b)=>!!b.auto-!!a.auto||(a.auto?0:val(a)-val(b))).map(row).join('');
+  $('picker').innerHTML=`<div class="t"><span>Win rate and complexity for players rated ${BANDS[CFG.band].toLowerCase()}</span><label for="osort">Sort by <select id="osort"><option value="n">Default</option><option value="w">Best win rate</option><option value="h">Easiest</option></select></label></div><div class="g"><div><h2>As White</h2>${g('w')}</div><div><h2>As Black</h2>${g('b')}</div></div>`;
+  $('osort').value=by==='c'?'n':by}
 const pct=x=>x>=.1?Math.round(x*100)+'%':x>=.001?(x*100).toFixed(1)+'%':'under 0.1%'; let open=null;
 function sources(){ // who the computer plays as
-  const cs=[...op().chs].sort((a,b)=>b[CFG.sort]-a[CFG.sort]),o=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`,l=CFG.src.startsWith('l:')&&op().lines.find(l=>'l:'+l.k===CFG.src);
-  $('src').innerHTML=o('round','Every branch once, random order')+o('smart','Reviews first, then new lines')+o('common','Random, as often as people play it')+o('equal','Random, every line equally')+(l?o(CFG.src,'Only '+l.ch+': '+l.n):'')+`<optgroup label="One variation, ${CFG.sort==='r'?'most common':'hardest'} first">`+cs.map(c=>o('v:'+op().id+c.n,`${c.n} (${pct(c.r)} of games, ${pct(c.h)} slips)`)).join('')+'</optgroup>';
+  const cs=[...op().chs].sort((a,b)=>CFG.sort==='w'?(winr(b)??allw(b)??-1)-(winr(a)??allw(a)??-1):CFG.sort==='h'?hard(b)-hard(a):b.r-a.r),o=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`,l=CFG.src.startsWith('l:')&&op().lines.find(l=>'l:'+l.k===CFG.src);
+  $('src').innerHTML=o('round','Every branch once, random order')+o('smart','Reviews first, then new lines')+o('common','Random, as often as people play it')+o('equal','Random, every line equally')+(l?o(CFG.src,'Only '+l.ch+': '+l.n):'')+`<optgroup label="One variation, ${{r:'most common',h:'hardest',w:'best win rate'}[CFG.sort]} first">`+cs.map(c=>o('v:'+op().id+c.n,`${c.n} (${pct(c.r)} of games, ${winTxt(c)}, ${level(hard(c)).toLowerCase()})`)).join('')+'</optgroup>';
   $('src').value=CFG.src;if($('src').selectedIndex<0){CFG.src='round';$('src').value='round'}
 }
 function library(){
   const L=op().lines,q=$('find').value.trim().toLowerCase().replace(/\d+\.+\s*/g,''),seen=L.filter(l=>rec(l.k)),solid=seen.filter(l=>rec(l.k).b>=3).length,due=seen.filter(l=>isDue(l.k)).length;
   $('libh').textContent=op().name+' lines';$('stat').textContent=`${L.filter(l=>complete(l.k)).length} of ${L.length} branches completed, mastery ${avg(L)} out of 100, ${due} due for review`;
   const[p1,p2]=$('prog').children;p1.style.width=L.filter(l=>complete(l.k)).length/L.length*100+'%';p2.style.width=0;
-  const by=CFG.sort,cs=[...op().chs].sort((a,b)=>b[by]-a[by]),mr=Math.max(...cs.map(c=>c.r)),mh=Math.max(...cs.map(c=>c.h));let any=0;
+  const by=CFG.sort,sv={r:c=>c.r,h:hard,w:c=>winr(c)??allw(c)??-1}[by],cs=[...op().chs].sort((a,b)=>sv(b)-sv(a)),lk=by==='w'?'r':by;let any=0;
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===by));
-  $('chs').innerHTML=cs.map(c=>{const all=L.filter(l=>l.ch===c.n),a=all.filter(l=>!q||(l.ch+' '+l.n+' '+l.m.map(x=>x[0]).join(' ')).toLowerCase().includes(q)).sort((x,y)=>y[by]-x[by]);if(!a.length)return'';any++;
+  $('chs').innerHTML=cs.map(c=>{const all=L.filter(l=>l.ch===c.n),a=all.filter(l=>!q||(l.ch+' '+l.n+' '+l.m.map(x=>x[0]).join(' ')).toLowerCase().includes(q)).sort((x,y)=>y[lk]-x[lk]);if(!a.length)return'';any++;
     const o=q||open===c.n,on=CFG.src==='v:'+op().id+c.n;
     const dn=all.filter(l=>complete(l.k)).length,ms=avg(all);
-    return`<div class="ch"><div class="hd"><h3><button data-open="${esc(c.n)}" aria-expanded="${!!o}">${esc(c.n)}<small>${esc(c.mv)}</small><small>${pct(c.r)} of games, players slip on ${pct(c.h)} of moves</small></button></h3>
+    return`<div class="ch"><div class="hd"><h3><button data-open="${esc(c.n)}" aria-expanded="${!!o}">${esc(c.n)}<small>${esc(c.mv)}</small><small>${pct(c.r)} of games. At your rating: ${winTxt(c)}, slips on ${pct(hard(c))} of moves</small></button></h3>
     <div class="m">Completed <b>${dn}</b> of ${all.length}<u><i style="width:${dn/all.length*100}%"></i></u></div><div class="m h">Mastery <b>${ms}</b> of 100<u><i style="width:${ms}%"></i></u></div>
     <button data-var="${esc(c.n)}" ${on?'class="go"':''}>${on?'Playing this':'Play against this'}</button></div>`+(o?`<div class="ls">${a.map(l=>{const m=mastery(l.k);return`<button data-k="${l.k}" aria-current="${l.k===S.k&&S.mode!=='explore'}"><span>${esc(l.n)}</span><small>${pct(l.r)} seen</small><small>${pct(l.h)} slips</small><span>${isDue(l.k)&&complete(l.k)?'<span class="due">Due</span> ':''}${rec(l.k)?`<b>${m}</b>${complete(l.k)?'':', not done'}`:'New'}</span></button>`}).join('')}</div>`:'')+'</div>'}).join('');
   $('none').hidden=!!any;
@@ -603,7 +627,12 @@ document.addEventListener('click',e=>{
 const go=n=>{const v=S.view+n;if(v<0||v>S.mv.length)return;S.view=v;sel=null;render()};
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
 $('find').addEventListener('input',library);
-$('opsel').addEventListener('change',e=>setOp(e.target.value));
+const pickOpen=o=>{$('picker').hidden=!o;$('opbtn').setAttribute('aria-expanded',o)};
+$('opbtn').addEventListener('click',()=>pickOpen($('picker').hidden));
+$('picker').addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(b){pickOpen(false);setOp(b.dataset.op)}});
+$('picker').addEventListener('change',e=>{if(e.target.id==='osort'){CFG.osort=e.target.value;keepCfg();tabs()}});
+$('band').addEventListener('change',e=>{CFG.band=+e.target.value;keepCfg();tabs();sources();library();render()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('picker').hidden){pickOpen(false);$('opbtn').focus()}});
 $('style').addEventListener('change',async e=>{CFG.style=e.target.value;keepCfg();clearTimeout(timer);stopClock();S.tok++;if(await load())setOp(S.op)});
 const against=v=>{CFG.src=v;keepCfg();sources();if(v.startsWith('v:'))open=v.slice(2+op().id.length);S.k=null;pick(true)};
 $('src').addEventListener('change',e=>{S.run=0;against(e.target.value)});
@@ -624,19 +653,20 @@ async function load(){
   { // the Alien Gambit is also a variation inside "Against the Caro-Kann", sharing its progress
     const A=OPS.find(o=>o.id==='alien-w'),C=OPS.find(o=>o.id==='caro-w');
     if(A&&C){const nm='3.Nc3, Alien Gambit',R=A.chs.reduce((a,c)=>a+c.r,0)||1,q=A.w/C.w;C.lines.push(...A.lines.map(l=>({...l,ch:nm,n:l.ch+': '+l.n,r:l.r*q,alias:true})));
-      C.chs.push({n:nm,mv:A.root.split(' ').map((m,i)=>(i%2?'':(i>>1)+1+'.')+m).join(' '),r:q,h:A.chs.reduce((a,c)=>a+c.h*c.r,0)/R})}}
+      C.chs.push({n:nm,mv:A.root.split(' ').map((m,i)=>(i%2?'':(i>>1)+1+'.')+m).join(' '),r:q,b:A.b,h:A.chs.reduce((a,c)=>a+c.h*c.r,0)/R})}}
+  for(const o of OPS)o.h=o.chs.reduce((a,c)=>a+c.h*c.r,0)/(o.chs.reduce((a,c)=>a+c.r,0)||1);
   for(const w of['b','w']){ // a set where your own first moves decide the opening
     const os=OPS.filter(o=>o.side===w),n={};for(const o of os){const f=o.root.split(' ')[0];n[f]=(n[f]||0)+(w==='b'?1:0)}
     const wt=o=>o.w/(n[o.root.split(' ')[0]]||1);
     OPS.unshift({id:'auto-'+w,auto:true,side:w,root:'',name:'My moves decide, as '+(w==='w'?'White':'Black'),games:0,lines:os.flatMap(o=>o.lines.filter(l=>!l.alias).map(l=>({...l,from:[o.id,l.ch,l.r],ch:o.name,n:l.ch+': '+l.n,r:l.r*wt(o),rec:o.rec}))),
-      chs:os.map(o=>{const R=o.chs.reduce((a,c)=>a+c.r,0)||1;return{n:o.name,mv:o.root.split(' ').map((m,i)=>(i%2?'':(i>>1)+1+'.')+m).join(' '),r:o.w,h:o.chs.reduce((a,c)=>a+c.h*c.r,0)/R}})})}
+      chs:os.map(o=>{const R=o.chs.reduce((a,c)=>a+c.r,0)||1;return{n:o.name,mv:o.root.split(' ').map((m,i)=>(i%2?'':(i>>1)+1+'.')+m).join(' '),r:o.w,b:o.b,h:o.chs.reduce((a,c)=>a+c.h*c.r,0)/R}})})}
   AT=new Map;BOOK={};POS.forEach((p,i)=>AT.set(key(p.f),i));
   for(const o of OPS){const m=BOOK[o.id]=new Map;for(const l of o.lines)l.m.forEach((x,i)=>{const k=key(POS[l.p[i]].f);m.has(k)||m.set(k,new Map);const c=m.get(k);if(!c.has(x[0]))c.set(x[0],{n:0,to:l.p[i+1],u:x[1],line:l.n});const e=c.get(x[0]);e.n++;e.c||=x[2]})}
   const real=OPS.filter(o=>!o.auto),nl=real.reduce((a,o)=>a+o.lines.filter(l=>!l.alias).length,0);
-  $('how').textContent=`${real.length} openings and ${nl} lines in this playstyle. "Of games" is how often you will meet a variation, and "slip" is how often players on your side left Stockfish\u2019s good moves there. Both come from Lichess games of November 2026, average rating 1400 and up, no bullet. Your moves come from Stockfish at half a million to one million nodes a position. Attacking picks active moves and Solid picks safe ones, always from moves within about a third of a pawn of the best. The exceptions are openings you asked for by name: 3.f4 in the Vienna, the King\u2019s Indian and London setups, and the Alien Gambit, which is a real gamble at two to three pawns down. A branch counts as completed once you drill it with no mistakes. Mastery gives up to 70 points for your last three tries being clean and up to 30 for still knowing it after longer breaks: each clean drill pushes the next review out to 1, 3, 7, 16, 35, then 90 days. Progress is saved in this browser.`;
+  $('how').textContent=`${real.length} openings and ${nl} lines in this playstyle. "Of games" is how often you will meet a variation, and "slip" is how often players on your side left Stockfish\u2019s good moves there. Commonness comes from Lichess games of November 2026 rated 1400 and up. Win rate and complexity come from 3.2 million games of October and November 2026, in your rating band by the average rating of the two players. Under 40 games, the all-ratings figure is shown instead. Bullet games are left out. Your moves come from Stockfish at half a million to one million nodes a position. Attacking picks active moves and Solid picks safe ones, always from moves within about a third of a pawn of the best. The exceptions are openings you asked for by name: 3.f4 in the Vienna, the King\u2019s Indian and London setups, and the Alien Gambit, which is a real gamble at two to three pawns down. A branch counts as completed once you drill it with no mistakes. Mastery gives up to 70 points for your last three tries being clean and up to 30 for still knowing it after longer breaks: each clean drill pushes the next review out to 1, 3, 7, 16, 35, then 90 days. Progress is saved in this browser.`;
   return true}
 const boot=async was=>{
-  if(!['balanced','attacking','solid'].includes(CFG.style))CFG.style='balanced';$('style').value=CFG.style; if(!await load())return;
+  if(!['balanced','attacking','solid'].includes(CFG.style))CFG.style='balanced';$('style').value=CFG.style;$('band').value=CFG.band; if(!await load())return;
   let u=was?.op?was:null; if(!u)try{u=JSON.parse(localStorage.getItem('opening-trainer-place'))}catch{}
   if(OPS.some(o=>o.id===u?.op))S.op=u.op; const h=location.hash.slice(1); if(OPS.some(o=>o.id===h))S.op=h;
   try{best=JSON.parse(localStorage.getItem('opening-trainer-best'))||{}}catch{}
