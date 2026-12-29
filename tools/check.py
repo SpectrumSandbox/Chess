@@ -31,7 +31,9 @@ class Eng:
     def an(s,b,mv=None):
         "list of (uci,san,cpwhite,pv) best first; or for a single forced move"
         k=f"{b.epd()}|{s.nodes}|{mv or ''}"
-        r=s.db.execute("select v from c where k=?",(k,)).fetchone()
+        r=None
+        for nn in sorted({s.nodes,1000000,4000000} if s.nodes<=1000000 else {s.nodes},reverse=True): # reuse any deeper answer
+            r=r or s.db.execute("select v from c where k=?",(f"{b.epd()}|{nn}|{mv or ''}",)).fetchone()
         if r: return json.loads(r[0])
         lock=None
         while lock is None:
