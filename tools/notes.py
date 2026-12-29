@@ -232,3 +232,17 @@ Nf6 Bf4 e6 e3|Supports d4 and opens the way for your other bishop. The f4 bishop
 NOTES={k:dict(l.split('|') for l in v.split('\n')) for k,v in(('caro',_C),('vienna',_V))}
 NOTES['alien-w']=dict(l.split('|') for l in _A.split('\n')[1:]);NOTES['kid-b']=dict(l.split('|') for l in _K.split('\n')[1:]);NOTES['london-w']=dict(l.split('|') for l in _L.split('\n'))
 ROOTS['e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5']='The Alien Gambit setup. The knight eyes f7, and next move it takes there.'
+def _n(op,t): NOTES[op]=dict(l.split('|') for l in t.strip().split('\n'))
+_n('blackburne-b',"""Nxe5|The trap is working. White took the pawn, and now the queen comes out with a double attack.
+Nxe5 Qg5|Attacks the knight on e5 and the pawn on g2 at the same time.
+Nxe5 Qg5 Nxf7|White goes for the queen and rook, but your attack is faster.
+Nxe5 Qg5 Nxf7 Qxg2|Attacks the rook on h1 and gets ready to check on e4.
+Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#|Smothered mate. The bishop on e2 is pinned by your queen, so nothing can take the knight.""")
+_n('stafford-b',"""Nxc6 dxc6|Opens lines for the queen and both bishops. That fast development is what you gave the pawn for.
+Nxc6 dxc6 d3 Bc5|Aims at f2, the weakest point next to White\u2019s king.
+Nxc6 dxc6 d3 Bc5 Bg5|A natural pin, and the mistake you are hoping for.
+Nxc6 dxc6 d3 Bc5 Bg5 Nxe4|Leaves your queen hanging on purpose. If White takes it, ...Bxf2+ and then ...Bg4 is checkmate.
+Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+|The king can only go to e2, and then ...Bg4 is checkmate.""")
+_n('rousseau-b',"""exf5 e4|Pushes the knight away and takes space in the centre.""")
+_n('antilondon-b',"""e3 Qb6|Attacks b2, which the bishop stopped guarding when it went to f4, and adds pressure on d4.""")
+_n('benko-b',"""cxb5 a6|Offers the pawn again to open the a file for your rook.""")

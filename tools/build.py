@@ -30,7 +30,7 @@ def pos(b):
     return idx[k]
 prev_cap=[False]
 eco={}
-for f in 'bc':
+for f in 'abcde':
     for l in open(D+f'eco/{f}.tsv').read().split('\n')[1:]:
         if '\t' not in l: continue
         _,n,pg=l.split('\t');b=chess.Board()
@@ -118,7 +118,9 @@ for ST in STYLES:
           cl.append(dict(n=name,mv=mvt,r=round(fr[name],5),h=round(sum(l['h']*l['r'] for l in q)/R,3)))
       recs.append(dict(t='op',w=round(weight(o),5),rec=int(o['id'] in REC[ST].split()),id=o['id'],name=o['name'],side=o['side'],root=o['root'],games=T['games'],chs=cl));recs+=[dict(t='line',op=o['id'],**l) for l in L];print(o['id'],len(L),'lines',len(cl),'variations')
   for pi,(f,) in enumerate(P):
-      b=chess.Board(f);an=E.an(b);an=an+[[u,b.san(chess.Move.from_uci(u)),E.an(b,u)[0][2],''] for u in sorted(BM[pi]) if u not in {x[0] for x in an}] # always score the book move;
+      b=chess.Board(f)
+      if b.is_checkmate(): recs.append(dict(t='pos',f=f,e=-10000 if b.turn else 10000,a=[]));continue
+      an=E.an(b);an=an+[[u,b.san(chess.Move.from_uci(u)),E.an(b,u)[0][2],''] for u in sorted(BM[pi]) if u not in {x[0] for x in an}] # always score the book move;
       recs.append(dict(t='pos',f=f,e=an[0][2],a=[[s,c] for u,s,c,_ in an]))
   j=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
   open(D+f"site/book-{ST or 'balanced'}.json",'w').write('[\n'+',\n'.join(map(j,recs))+'\n]\n')

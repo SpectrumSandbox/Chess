@@ -1,6 +1,6 @@
 # Chess opening trainer
 
-Learn and drill 30 openings against the replies people really play, in three playstyles. The main two are the Vienna (1.e4 e5 2.Nc3 and 3.f4) as White and the Caro-Kann as Black.
+Learn and drill 43 openings against the replies people really play, in three playstyles. The main two are the Vienna (1.e4 e5 2.Nc3 and 3.f4) as White and the Caro-Kann as Black.
 
 - `public/` is the whole site: static files, no build step. `book-balanced.json`, `book-attacking.json` and `book-solid.json` hold the lines, notes and scores.
 - `tools/` holds the scripts that made the book. `filt.awk` filters a Lichess database dump, `gen.py` grows the lines (opponent replies from games, our replies from Stockfish), `notes.py` holds names and written notes, `ops.py` lists the openings, `build.py` writes the three book files. The paths in them point at the machine they were written on.

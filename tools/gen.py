@@ -9,6 +9,7 @@ me=(chess.WHITE if SP[2]=="w" else chess.BLACK) if SP else chess.WHITE if which=
 skip=set(SP[4].split()) if SP else set()
 root=SP[3].split() if SP else {'caro':'e4 c6','vienna':'e4 e5 Nc3'}[which].split()
 FILE='all.tsv' if SP and which!='alien-w' else 'games.tsv'
+if __import__('os').path.exists(f'pre_{which}.tsv'): FILE=f'pre_{which}.tsv'
 FORCE={'e4 c6 d4':'d5','e4 c6 d4 d5 e5':'Bf5','e4 c6 Nf3':'d5','e4 c6 Nc3':'d5','e4 c6 d4 d5 e5 Bf5 h4 h5 Bg5 Qb6 Bd3':'Qxd4'}
 # The student's Vienna is e4, Nc3, f4 whatever Black does. Only 2...f5 and 2...d5 are better met by taking the pawn.
 def forced(path):
@@ -63,12 +64,13 @@ def ours(b,path):
     if k in ourc: return ourc[k]
     f=forced(path) or setup(b)
     if STYLE and f not in('f4','d5','Nxf7') and which not in SETUP: f=None
-    if STYLE and not f:
+    trap=which in('stafford-b','blackburne-b') # trap openings: play what people play them for, up to 0.8 pawns off the best
+    if STYLE and not f and not trap:
         an=E.an(b);sg=1 if me else -1;best=an[0][2]*sg;h=kids[k];n=sum(h.values()) or 1;tol=(35 if STYLE=='attacking' else 25) if abs(best)<150 else 20
         f=max(((taste(b,s)-(best-c*sg)/14+2*h[s]/n,s) for u,s,c,_ in an if best-c*sg<=tol))[1]
     if not f:
         an=E.an(b);sg=1 if me else -1;best=an[0][2]*sg
-        ok=[s for u,s,c,_ in an if best-c*sg<=(12 if abs(best)<150 else 25)];h=kids[k]
+        ok=[s for u,s,c,_ in an if best-c*sg<=(80 if trap and best<100 else 12 if abs(best)<150 else 25)];h=kids[k]
         f=max(ok,key=lambda s:(h[s] if h[s]>=5 else 0,-ok.index(s)))
     ourc[k]=f;return f
 lines=[]
@@ -79,7 +81,7 @@ def walk(b,path,reach,onpath):
     h=kids[kf(b)];n=sum(h.values());ply=len(path);an=None
     def stop():
         if ply>=(max(16,len(root)+11) if SP else 20) or (ply>=(max(13,len(root)+7) if SP else 16) and reach<eps*2): return True
-        e=E.an(b)[0][2]*(1 if me else -1);return e>=300 and ply>=9
+        e=E.an(b)[0][2]*(1 if me else -1);return e>=(9000 if which in('stafford-b','blackburne-b') else 300) and ply>=9
     if stop(): lines.append((path,reach));return
     pick={}
     for s,c in h.most_common(14):
